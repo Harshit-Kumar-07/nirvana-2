@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Smart Attendance App — Enhanced Layout</title>
+  <style>
+    /* ===== Base & Reset ===== */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    html, body {
+      height: 100%;
+      overflow: hidden;
+      background: #000;
+      color: #00ff66;
+      font-family: 'Segoe UI', sans-serif;
+    }
+    #particles-js {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      z-index: -1;
+      background: #000;
+    }
+    #app {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      overflow-y: auto;
+      padding: 20px;
+    }
+    h1, h2, h3 {
+      text-align: center;
+      color: #00ff66;
+      margin-bottom: 20px;
+    }
+
+    .card {
+      background: rgba(17,17,17,0.95);
+      border: 1px solid #00ff66;
+      border-radius: 16px;
+      padding: 24px;
+      margin: 20px auto;
+      max-width: 800px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+      opacity: 0;
+      transform: translateY(20px);
+      animation: fadeInUp 0.5s forwards;
+    }
+    @keyframes fadeInUp {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    button {
+      background: #00ff66;
+      color: #000;
+      border: none;
+      border-radius: 24px;
+      padding: 12px 28px;
+      font-size: 1rem;
+      cursor: pointer;
+      margin: 8px 4px;
+      transition: background 0.3s, box-shadow 0.2s;
+    }
+    button:hover {
+      background: #66ff99;
+      box-shadow: 0 0 8px rgba(0,255,102,0.7);
+    }
+    button:disabled {
+      background: #333;
+      color: #666;
+      cursor: default;
+      box-shadow: none;
+    }
+    .hidden {
+      display: none !important;
+    }
+    .btn-option {
+      width: 100%;
+      text-align: center;
+      margin: 8px 0;
+    }
+
+    section.att-section {
+      margin-top: 20px;
+    }
+
+    /* Form layout */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    .form-grid.full {
+      grid-template-columns: 1fr;
+    }
+    .form-grid .grid-item {
+      display: flex;
+      flex-direction: column;
+    }
+
+    input[type="text"], input[type="email"], select {
+      padding: 10px;
+      border: 1px solid #00ff66;
+      border-radius: 12px;
+      background: #222;
+      color: #ccffcc;
+      font-size: 1rem;
+      transition: border-color 0.3s, box-shadow 0.3s;
+    }
+    input:focus, select:focus {
+      border-color: #66ff99;
+      box-shadow: 0 0 8px rgba(0,255,102,0.6);
+      outline: none;
+    }
+    input.invalid {
+      border-color: #ff3366;
+      box-shadow: 0 0 8px rgba(255,51,102,0.6);
+    }
+
+    .inline-radio {
+      margin-bottom: 20px;
+      font-size: 1rem;
+      color: #88ffb0;
+    }
+    .inline-radio label {
+      margin-right: 24px;
+      cursor: pointer;
+    }
+    .inline-radio input {
+      margin-right: 8px;
+    }
+
+    .team-member {
+      background: #222;
+      padding: 16px;
+      border: 1px solid #00ff66;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      position: relative;
+    }
+    .team-member .remove-member {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: transparent;
+      border: none;
+      color: #ff6666;
+      font-size: 1.2rem;
+      cursor: pointer;
+      transition: color 0.3s;
+    }
+    .team-member .remove-member:hover {
+      color: #ff3333;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+      color: #ccffcc;
+    }
+    th, td {
+      padding: 12px;
+      text-align: left;
+      border-bottom: 1px solid #333;
+    }
+    th {
+      background: rgba(17,17,17,0.95);
+      position: sticky;
+      top: 0;
+      z-index: 2;
+    }
+    tr:hover {
+      background: rgba(26,26,26,0.85);
+    }
+
+    .status-checked {
+      color: #33ff66;
+      font-weight: bold;
+    }
+    .status-pending {
+      color: #777;
+    }
+
+    .btn-present {
+      background: #33ff66;
+      color: #000;
+      border-radius: 16px;
+      padding: 6px 14px;
+    }
+
+    .filter-bar {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 600px) {
+      .filter-bar {
+        flex-direction: column;
+      }
+    }
+
+    .action-bar {
+      text-align: right;
+      margin-bottom: 12px;
+    }
+
+    #toast-container {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 1000;
+    }
+    .toast {
+      background: rgba(17,17,17,0.9);
+      color: #00ff66;
+      padding: 14px 24px;
+      border: 1px solid #00ff66;
+      border-radius: 16px;
+      opacity: 0;
+      transform: translateX(30px);
+      animation: slideIn 0.5s forwards, fadeOut 0.5s forwards 3s;
+    }
+    @keyframes slideIn {
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+    @keyframes fadeOut {
+      to {
+        opacity: 0;
+        transform: translateX(30px);
+      }
+    }
+
+    #modal-bg {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.8);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+    }
+    #modal {
+      background: rgba(17,17,17,0.95);
+      border: 1px solid #00ff66;
+      border-radius: 16px;
+      padding: 24px;
+      max-width: 360px;
+      width: 90%;
+      text-align: center;
+      animation: fadeInUp 0.3s forwards;
+    }
+    #modal h3 {
+      margin-bottom: 20px;
+      color: #00ff66;
+    }
+    #modal-buttons {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+    }
+  </style>
+</head>
+<body>
+  <div id="particles-js"></div>
+  <div id="app">
+    <!-- Club selection -->
+    <div id="club-selection" class="card">
+      <h2>Select Club</h2>
+      <button data-club="Tech Geeks Club">Tech Geeks Club</button>
+      <button data-club="Pratyay Cultural Club">Pratyay Cultural Club</button>
+      <button data-club="Sports Club">Sports Club</button>
+    </div>
+
+    <!-- Event selection -->
+    <div id="event-selection" class="card hidden">
+      <h2>Select Event for <span id="chosen-club-name"></span></h2>
+      <div id="event-buttons-container"></div>
+      <button id="back-to-club">← Back to Club</button>
+    </div>
+
+    <!-- Attendance / Registration UI -->
+    <div id="attendance-ui" class="card att-section hidden">
+      <h1>Club: <span id="club-display"></span> | Event: <span id="event-display"></span></h1>
+
+      <div id="reg-section">
+        <h2>Register Participant(s)</h2>
+        <div class="inline-radio">
+          <label><input type="radio" name="mode" value="solo" checked /> Solo</label>
+          <label><input type="radio" name="mode" value="team" /> Team</label>
+        </div>
+
+        <div class="form-grid full" id="solo-form">
+          <div class="grid-item">
+            <label>Name:<input type="text" id="solo-name" placeholder="Full name"></label>
+          </div>
+          <div class="grid-item">
+            <label>Email:<input type="email" id="solo-email" placeholder="Email"></label>
+          </div>
+          <div class="grid-item" style="grid-column: 1 / -1; text-align: center;">
+            <button id="solo-submit" class="att-btn">Register Solo</button>
+          </div>
+        </div>
+
+        <div id="team-form" class="hidden">
+          <div class="form-grid full">
+            <div class="grid-item">
+              <label>Team Name:<input type="text" id="team-name" placeholder="Team name"></label>
+            </div>
+          </div>
+          <div id="team-members-container" style="margin-top: 16px;"></div>
+          <div style="display: flex; justify-content: space-between; margin-top: 16px;">
+            <button id="add-member" class="att-btn">+ Add Member</button>
+            <button id="team-submit" class="att-btn">Register Team</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="list-section" style="margin-top: 40px;">
+        <h2>Registered Participants</h2>
+        <div class="filter-bar">
+          <input type="text" id="filter-text" placeholder="Search name / team / email">
+          <select id="filter-status">
+            <option value="all">All</option>
+            <option value="pending">Absent</option>
+            <option value="checked">Present</option>
+          </select>
+        </div>
+        <div class="action-bar">
+          <button id="bulk-mark" class="att-btn">Mark All Displayed Present</button>
+        </div>
+        <div style="overflow-x: auto;">
+          <table id="reg-table">
+            <thead>
+              <tr>
+                <th>ID</th><th>Type</th><th>Name / Team</th><th>Members</th><th>Emails</th><th>Status</th><th>Action</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast-container"></div>
+    <div id="modal-bg">
+      <div id="modal">
+        <h3>Confirm Bulk Mark Present?</h3>
+        <p>Are you sure you want to mark *all displayed* participants as Present?</p>
+        <div id="modal-buttons">
+          <button id="modal-confirm" class="att-btn">Yes, Mark</button>
+          <button id="modal-cancel" class="att-btn">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- particles.js -->
+  <script src="https://cdn.jsdelivr.net/npm/particles.js"></script>
+  <script>
+    particlesJS('particles-js',
+      {
+        particles: {
+          number: { value: 80, density: { enable: true, value_area: 800 } },
+          color: { value: "#00ff66" },
+          shape: { type: "circle" },
+          opacity: { value: 0.5, random: true },
+          size: { value: 3, random: true },
+          line_linked: { enable: true, distance: 150, color: "#00ff66", opacity: 0.4, width: 1 },
+          move: { enable: true, speed: 1, random: false, straight: false, out_mode: "out", bounce: false }
+        },
+        interactivity: {
+          detect_on: "canvas",
+          events: { onhover: { enable: true, mode: "grab" }, onclick: { enable: true, mode: "push" }, resize: true },
+          modes: { grab: { distance: 200, line_linked: { opacity: 0.5 } }, push: { particles_nb: 4 } }
+        },
+        retina_detect: true
+      }
+    );
+  </script>
+
+  <script>
+    // Attendance logic + localStorage + club/event selection
+    const clubEvents = {
+      "Tech Geeks Club": ["Webathon","Hackathon","E-sport"],
+      "Pratyay Cultural Club": ["Extravaganza","Grafest","Singing","Dancing"],
+      "Sports Club": ["Basketball","Volleyball","Cricket"]
+    };
+    const clubSelectionDiv = document.getElementById('club-selection');
+    const eventSelectionDiv = document.getElementById('event-selection');
+    const attendanceUi = document.getElementById('attendance-ui');
+    const chosenClubNameSpan = document.getElementById('chosen-club-name');
+    const eventButtonsContainer = document.getElementById('event-buttons-container');
+    const backToClubBtn = document.getElementById('back-to-club');
+    const clubDisplaySpan = document.getElementById('club-display');
+    const eventDisplaySpan = document.getElementById('event-display');
+
+    let selectedClub = null, selectedEvent = null;
+    const STORAGE_KEY = "attendance_app_data";
+
+    clubSelectionDiv.querySelectorAll('button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        selectedClub = btn.getAttribute('data-club');
+        showEventSelection();
+      });
+    });
+    backToClubBtn.addEventListener('click', () => {
+      eventSelectionDiv.classList.add('hidden');
+      clubSelectionDiv.classList.remove('hidden');
+    });
+
+    function showEventSelection() {
+      clubSelectionDiv.classList.add('hidden');
+      eventSelectionDiv.classList.remove('hidden');
+      chosenClubNameSpan.textContent = selectedClub;
+      eventButtonsContainer.innerHTML = '';
+      (clubEvents[selectedClub] || []).forEach(evt => {
+        const b = document.createElement('button');
+        b.textContent = evt;
+        b.className = 'btn-option';
+        b.onclick = () => { selectedEvent = evt; openAttendanceUI(); };
+        eventButtonsContainer.appendChild(b);
+      });
+    }
+    function openAttendanceUI() {
+      eventSelectionDiv.classList.add('hidden');
+      attendanceUi.classList.remove('hidden');
+      clubDisplaySpan.textContent = selectedClub;
+      eventDisplaySpan.textContent = selectedEvent;
+      initAttendance();
+    }
+
+    let registrations = [], nextId = 1;
+
+    function showToast(msg) {
+      const c = document.getElementById('toast-container');
+      const t = document.createElement('div');
+      t.className = 'toast';
+      t.textContent = msg;
+      c.appendChild(t);
+      setTimeout(() => { c.removeChild(t); }, 4000);
+    }
+    function showModalConfirm(onConfirm) {
+      const bg = document.getElementById('modal-bg');
+      bg.style.display = 'flex';
+      document.getElementById('modal-confirm').onclick = () => { onConfirm(); closeModal(); };
+      document.getElementById('modal-cancel').onclick = closeModal;
+    }
+    function closeModal() {
+      document.getElementById('modal-bg').style.display = 'none';
+    }
+    function loadFromStorage() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return null;
+      try { return JSON.parse(raw); } catch { return null; }
+    }
+    function saveToStorage(obj) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(obj));
+    }
+
+    function initAttendance() {
+      const stored = loadFromStorage();
+      if (stored && stored.club === selectedClub && stored.event === selectedEvent) {
+        registrations = stored.registrations;
+        nextId = stored.nextId;
+      } else {
+        registrations = [];
+        nextId = 1;
+      }
+
+      document.getElementsByName('mode').forEach(r => {
+        r.onchange = () => {
+          if (r.checked) {
+            document.getElementById('solo-form').classList.toggle('hidden', r.value !== 'solo');
+            document.getElementById('team-form').classList.toggle('hidden', r.value !== 'team');
+          }
+        };
+      });
+
+      document.getElementById('solo-submit').onclick = () => {
+        const ni = document.getElementById('solo-name');
+        const ei = document.getElementById('solo-email');
+        const name = ni.value.trim(), email = ei.value.trim();
+        let valid = true;
+        if (!name) { ni.classList.add('invalid'); valid = false; } else ni.classList.remove('invalid');
+        if (!email) { ei.classList.add('invalid'); valid = false; } else ei.classList.remove('invalid');
+        if (!valid) { showToast('Fill valid name & email.'); return; }
+        registrations.push({ id: nextId++, type: 'solo', name, members: [], emails: [email], checkedIn: false });
+        ni.value = ''; ei.value = '';
+        persist(); renderTable(); showToast('Solo registered.');
+      };
+
+      document.getElementById('add-member').onclick = () => {
+        const container = document.getElementById('team-members-container');
+        const div = document.createElement('div');
+        div.className = 'team-member';
+        div.innerHTML = `
+          <label>Member Name:<input type="text" class="member-name" placeholder="Member"></label>
+          <label>Email:<input type="email" class="member-email" placeholder="Email"></label>
+          <button class="remove-member">×</button>
+        `;
+        div.querySelector('.remove-member').onclick = () => container.removeChild(div);
+        container.appendChild(div);
+      };
+
+      document.getElementById('team-submit').onclick = () => {
+        const tni = document.getElementById('team-name');
+        const teamName = tni.value.trim();
+        let valid = true;
+        if (!teamName) { tni.classList.add('invalid'); valid = false; } else tni.classList.remove('invalid');
+        const memDivs = document.querySelectorAll('.team-member');
+        const members = [], emails = [];
+        memDivs.forEach(d => {
+          const nm = d.querySelector('.member-name').value.trim();
+          const em = d.querySelector('.member-email').value.trim();
+          if (nm && em) {
+            members.push(nm); emails.push(em);
+            d.querySelector('.member-name').classList.remove('invalid');
+            d.querySelector('.member-email').classList.remove('invalid');
+          } else {
+            if (!nm) d.querySelector('.member-name').classList.add('invalid');
+            if (!em) d.querySelector('.member-email').classList.add('invalid');
+            valid = false;
+          }
+        });
+        if (!valid || members.length === 0) {
+          showToast('Fill valid team and members.');
+          return;
+        }
+        registrations.push({ id: nextId++, type: 'team', name: teamName, members, emails, checkedIn: false });
+        tni.value = '';
+        document.getElementById('team-members-container').innerHTML = `<div class="team-member">
+          <label>Member Name:<input type="text" class="member-name" placeholder="Member"></label>
+          <label>Email:<input type="email" class="member-email" placeholder="Email"></label>
+        </div>`;
+        persist(); renderTable(); showToast('Team registered.');
+      };
+
+      document.getElementById('filter-text').oninput = renderTable;
+      document.getElementById('filter-status').onchange = renderTable;
+
+      document.getElementById('bulk-mark').onclick = () => {
+        const flt = getFilteredRegistrations();
+        if (flt.length === 0) { showToast('No entries to mark.'); return; }
+        showModalConfirm(() => {
+          flt.forEach(r => { if (!r.checkedIn) r.checkedIn = true; });
+          persist(); renderTable(); showToast('Bulk marked present.');
+        });
+      };
+
+      renderTable();
+    }
+
+    function persist() {
+      saveToStorage({ club: selectedClub, event: selectedEvent, registrations, nextId });
+    }
+
+    function getFilteredRegistrations() {
+      const txt = document.getElementById('filter-text').value.toLowerCase();
+      const sf = document.getElementById('filter-status').value;
+      return registrations.filter(r => {
+        const combined = (r.name + ' ' + r.members.join(' ') + ' ' + r.emails.join(' ')).toLowerCase();
+        const ok1 = !txt || combined.includes(txt);
+        const ok2 = sf === 'all' || (sf === 'pending' && !r.checkedIn) || (sf === 'checked' && r.checkedIn);
+        return ok1 && ok2;
+      });
+    }
+
+    function renderTable() {
+      const tbody = document.querySelector('#reg-table tbody');
+      tbody.innerHTML = '';
+      getFilteredRegistrations().forEach(r => {
+        const tr = document.createElement('tr');
+        const tdId = document.createElement('td'); tdId.textContent = r.id;
+        const tdType = document.createElement('td'); tdType.textContent = r.type;
+        const tdName = document.createElement('td'); tdName.textContent = r.name;
+        const tdMem = document.createElement('td'); tdMem.textContent = (r.type === 'team') ? r.members.join(', ') : '-';
+        const tdEmails = document.createElement('td'); tdEmails.textContent = r.emails.join(', ');
+        const tdStat = document.createElement('td');
+        tdStat.textContent = r.checkedIn ? 'Present' : 'Absent';
+        tdStat.classList.add(r.checkedIn ? 'status-checked' : 'status-pending');
+        const tdAct = document.createElement('td');
+        const btn = document.createElement('button');
+        btn.textContent = 'Mark Present'; btn.className = 'btn-present';
+        if (r.checkedIn) {
+          btn.disabled = true;
+          btn.textContent = '✅ Marked';
+        }
+        btn.onclick = () => {
+          if (!r.checkedIn) {
+            r.checkedIn = true;
+            persist(); renderTable(); showToast(`Marked ID ${r.id} present.`);
+          }
+        };
+        tdAct.appendChild(btn);
+        tr.append(tdId, tdType, tdName, tdMem, tdEmails, tdStat, tdAct);
+        tbody.appendChild(tr);
+      });
+    }
+  </script>
+</body>
+</html>
